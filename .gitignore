@@ -1,0 +1,43 @@
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Python
+venv/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Frontend
+node_modules/
+dist/
+
+# IDE
+.vscode/
+
+# Logs
+*.log
+
+# Local recordings, credentials and tool output
+*.m4a
+*.wav
+*.mp3
+*.ogg
+*.webm
+*.aac
+*.flac
+*.pem
+*.key
+*.local
+.envrc
+.coverage
+htmlcov/
+.ruff_cache/
+.mypy_cache/
+build/
+*.egg-info/
+.idea/
+.DS_Store
+Thumbs.db
