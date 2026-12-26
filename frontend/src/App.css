@@ -3,9 +3,8 @@
 .privacy, .hint, .chat-title, .actions, .voice, form { display: flex; align-items: center; gap: 10px; }
 .bar { width: min(1180px, 92%); min-height: 76px; margin: auto; }
 .brand { font-size: 1.38rem; font-weight: 700; letter-spacing: -.045em; }
-.brand span, .icon, .steps span { display: grid; place-items: center; flex: none; }
-.brand span { background: var(--teal); color: white; border-radius: 13px; width: 40px; height: 40px; }
-.brand svg { width: 27px; height: 27px; }
+.icon, .steps span { display: grid; place-items: center; flex: none; }
+.brand img { width: 40px; height: 40px; flex: none; }
 .bar p { font-size: .9rem; border-left: 1px solid var(--line); padding-left: 21px; margin-left: 11px; }
 .help { margin-left: auto; border: 0; color: var(--teal); }
 dialog { width: min(440px, 90%); padding: 28px; border-radius: 18px; border: none; color: inherit; }
@@ -105,7 +104,7 @@ form button { padding: 13px; }
   main { width: min(540px, 92%); }
   .bar { min-height: 60px; }
   .brand { font-size: 1.12rem; gap: 7px; }
-  .brand span { width: 34px; height: 34px; }
+  .brand img { width: 34px; height: 34px; }
   .help { padding: 5px; font-size: .875rem; gap: 5px; }
   .steps { margin: 16px auto; }
   .steps li { font-size: .8rem; gap: 5px; }

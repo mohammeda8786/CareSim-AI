@@ -1,5 +1,5 @@
 ﻿import { useRef } from "react";
-import { HeartPulse, CircleHelp, Check, X, House, Brain, UserRound, ArrowRight,
+import { CircleHelp, Check, X, House, Brain, UserRound, ArrowRight,
   Mic, Volume2, ShieldCheck, Lightbulb } from "lucide-react";
 import portrait from "../assets/margaret.png";
 import { objectives } from "./objectives";
@@ -11,7 +11,7 @@ export function Header({ screen }) {
   return <>
     <header>
       <div className="bar">
-        <div className="brand"><span><HeartPulse size={26} /></span>CareSim AI</div>
+        <div className="brand"><img src="/caresim.svg" alt="" />CareSim AI</div>
         <p>Practice with empathy. Care with confidence.</p>
         <button className="help" onClick={() => help.current.showModal()}>
           <CircleHelp />How it works
