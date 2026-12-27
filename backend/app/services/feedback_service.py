@@ -1,5 +1,3 @@
-
-import json
 import logging
 
 from langchain_core.messages import (
@@ -7,24 +5,13 @@ from langchain_core.messages import (
     HumanMessage
 )
 
-from app.config import settings
-from app.core.llm import feedback_model
+from app.core.llm import feedback_llm
+from app.core.history import transcript
 from app.schemas.simulation import FeedbackReport
 from app.prompts.feedback import FEEDBACK_SYSTEM_PROMPT
 
 
 logger = logging.getLogger(__name__)
-
-
-if settings.LLM_PROVIDER in ("ollama", "groq"):
-    feedback_llm = feedback_model.with_structured_output(
-        FeedbackReport,
-        method="json_schema"
-    )
-else:
-    feedback_llm = feedback_model.with_structured_output(
-        FeedbackReport
-    )
 
 
 def unavailable_feedback():
@@ -49,38 +36,16 @@ def generate_feedback(state):
         "distressed", False
     )
 
-    # Separate the final distress message from
-    # the caregiving assessment.
+    # Exclude distress and unclassified turns from the assessment.
     if (
-        paused_due_to_distress
+        (paused_due_to_distress or state.get("classification_failed"))
         and history
         and isinstance(history[-1], HumanMessage)
     ):
 
         history = history[:-1]
 
-    conversation = []
-
-    for message in history:
-
-        role = (
-            "trainee"
-            if isinstance(message, HumanMessage)
-            else "margaret"
-        )
-
-        conversation.append({
-            "role": role,
-            "content": message.text
-        })
-
-    trainee_messages = [
-        message
-        for message in conversation
-        if message["role"] == "trainee"
-    ]
-
-    if not trainee_messages:
+    if not any(isinstance(message, HumanMessage) for message in history):
 
         report = unavailable_feedback()
 
@@ -94,20 +59,9 @@ def generate_feedback(state):
 
         return report, False
 
-    payload = {
-        "conversation": conversation
-    }
-
     messages = [
-        SystemMessage(
-            content=FEEDBACK_SYSTEM_PROMPT
-        ),
-        HumanMessage(
-            content=json.dumps(
-                payload,
-                ensure_ascii=False
-            )
-        )
+        SystemMessage(content=FEEDBACK_SYSTEM_PROMPT),
+        HumanMessage(content=transcript(history))
     ]
 
     try:

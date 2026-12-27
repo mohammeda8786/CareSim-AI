@@ -1,8 +1,8 @@
-
 import logging
 
-from langchain_core.messages import SystemMessage
+from langchain_core.messages import AIMessage, SystemMessage
 
+from app.core.history import resident_history
 from app.core.llm import margaret_model
 from app.prompts.margaret import MARGARET_SYSTEM_PROMPT
 from app.workflow.state import SimulationState
@@ -17,46 +17,11 @@ def margaret_node(state: SimulationState):
     trust = state["trust"]
     anxiety = state["anxiety"]
 
-    emotional_context = f"""
-
-CURRENT EMOTIONAL STATE:
-
-Trust: {trust}/100
-Anxiety: {anxiety}/100
-
-Use these values to subtly influence your
-tone, comfort and willingness to communicate.
-
-Higher trust may make you more comfortable.
-
-Higher anxiety may make you more cautious
-or hesitant.
-
-Emotional state influences HOW you respond,
-not necessarily WHAT topic you discuss.
-
-Respond directly to the latest trainee message.
-
-Do not introduce unrelated concerns.
-
-Do not repeatedly mention showering or feeling
-cold unless relevant to the conversation.
-
-Remember relevant previous interactions.
-
-Never reveal internal emotional scores.
-
-Respond naturally in one to three short sentences.
-"""
+    emotional_context = f"Trust: {trust}/100\nAnxiety: {anxiety}/100"
 
     messages = [
-        SystemMessage(
-            content=(
-                MARGARET_SYSTEM_PROMPT
-                + emotional_context
-            )
-        ),
-        *state["messages"]
+        SystemMessage(content=MARGARET_SYSTEM_PROMPT + emotional_context),
+        *resident_history(state["messages"])
     ]
 
     try:
@@ -69,7 +34,7 @@ Respond naturally in one to three short sentences.
             raise ValueError("Empty Margaret response")
 
         return {
-            "messages": [response],
+            "messages": [AIMessage(content=reply)],
             "reply": reply,
             "turn_count": state.get("turn_count", 0) + 1
         }

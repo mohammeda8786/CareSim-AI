@@ -1,9 +1,20 @@
 
 const BASE_URL =
-  import.meta.env.VITE_API_URL ||
+  import.meta.env?.VITE_API_URL ||
   "http://127.0.0.1:8000/api/v1";
 
-async function request(endpoint, body) {
+// Share only identical pending submissions. Pause and end stay independent.
+const pending = new Map();
+
+function request(endpoint, body) {
+  const key = JSON.stringify([endpoint, body]);
+  if (pending.has(key)) return pending.get(key);
+  const response = post(endpoint, body).finally(() => pending.delete(key));
+  pending.set(key, response);
+  return response;
+}
+
+async function post(endpoint, body) {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), endpoint === "start" ? 15000 : 300000);
   let response;

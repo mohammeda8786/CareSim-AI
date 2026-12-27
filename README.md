@@ -113,6 +113,31 @@ Visit [CareSim AI](http://127.0.0.1:5173). For subsequent runs, repeat only the 
 - **Gemini** — set `LLM_PROVIDER=gemini`, `GOOGLE_API_KEY` and an account-supported `GEMINI_MODEL`. The template uses [Gemini 3.8 Flash](https://aistudio.google.com/docs/models/gemini-3.8-flash). Alternative providers were not evaluated for response quality in this run.
 - **Speech** — try Chrome or Edge with microphone access and working speakers or headphones. Use a local loopback address for development or HTTPS for remote access. Availability varies by browser, device and network. If recognition fails, type instead. If synthesis is unavailable, read the transcript.
 
+### Model traffic and quotas
+
+A normal turn requires two model calls. LangGraph classifies the trainee first and only calls Margaret after a valid, non-distressed result. Start, manual pause, emotion updates and fixed safety responses use no model calls. Ending a session with eligible trainee messages generates one cached report. The browser shares identical in-flight requests and permits a fresh submission once the first settles.
+
+The classifier reads the last seven messages. Margaret keeps the latest eight messages in native roles on long conversations and receives earlier text as compact speaker/text pairs after twelve messages. Full history stays in LangGraph. Feedback uses the chronological transcript excluding a final distressed or unclassified turn. Long sessions still consume more tokens and can exceed a provider budget.
+
+| Backend setting | Default | Purpose |
+|---|---|---|
+| `GROQ_RPM`, `GROQ_TPM` | 30, 8000 | Requests and estimated total tokens per rolling minute |
+| `GEMINI_RPM`, `GEMINI_TPM` | 5, 8000 | Independent Gemini limits for primary or fallback use |
+| `CLASSIFIER_MAX_TOKENS` | 384 | Structured safety and behaviour output |
+| `MARGARET_MAX_TOKENS` | 256 | Short resident response |
+| `FEEDBACK_MAX_TOKENS` | 768 | Structured report |
+| `LLM_MAX_RETRIES` | 2 | Extra attempts per hosted provider per node, allowed range 0 to 3 |
+| `LLM_MAX_WAIT_SECONDS` | 8 | Cumulative retry sleep per provider per node, separate from the 20-second attempt timeout |
+| `GROQ_FALLBACK_TO_GEMINI` | false | Allow sending the same node input and conversation context to Google |
+
+Set limits below your actual account and model quotas, leaving room for other clients. These defaults are examples. Run a single worker because sessions, cooldowns and counters live in one process. A lock protects admission across threads. Each attempt reserves estimated input (UTF-8 size, schema and framing) plus the output ceiling. Reported total usage replaces the reservation. Missing usage and failed attempts retain their reservation for the minute. Provider tokenization, daily limits and other clients can still cause 429s.
+
+Only the application retries hosted calls. For HTTP 408, 429, 500, 502, 503, 504 and transport failures it uses exponential backoff starting at 0.5 seconds plus up to 0.25 seconds of jitter. A Retry-After date or delay sets the minimum wait. Long delays stop retries and preserve the provider cooldown. Local quota exhaustion immediately tries eligible fallback or fails safely.
+
+To opt in, set `LLM_PROVIDER=groq`, `GROQ_FALLBACK_TO_GEMINI=true`, `GOOGLE_API_KEY` and a supported `GEMINI_MODEL` in the backend environment and restart. Only temporary failures or quota exhaustion trigger fallback. Authentication errors and malformed or truncated outputs fail closed. Both providers use the same node schema. If classification or resident generation fails, the session pauses. Feedback failure returns `feedback_available=false`.
+
+The app logs provider, node, request count, token usage and numeric error status without prompts, responses, keys or session IDs. Counts are process totals per hosted provider. Unknown usage is marked explicitly. Keep third-party debug logging and external tracing disabled when handling sensitive data.
+
 ## HTTP API
 
 All session routes accept JSON. Use the UUID returned by start as `session_id`. No API key belongs in browser requests.
@@ -148,11 +173,11 @@ From the configured backend directory, run
 .\.venv\Scripts\python.exe -m tests.test_classifier
 ```
 
-The first two commands use no model inference. The last two use the configured provider and may consume quota. The API suite uses an in-process FastAPI client. No separate server is required. From the frontend directory run `npm.cmd run lint` and `npm.cmd run build`. See [observed results and manual checks](docs/test_results.md).
+The first two commands use no model inference. The last two use the configured provider and may consume quota. The API suite uses an in-process FastAPI client. No separate server is required. The offline suite simulates HTTP responses through both provider adapters and tests concurrent quotas, fallback, safety routing, memory and feedback. From the frontend directory run `node --test src/services/api.test.js`, `npm.cmd run lint` and `npm.cmd run build`. See [observed results and manual checks](docs/test_results.md).
 
 ## Estimated cost
 
-Ten normal student turns and one report use 21 model calls. At [Groq’s GPT-OSS 20B rates](https://console.groq.com/docs/model/openai/gpt-oss-20b), the [design note](docs/design_note.md) estimates **US$0.00623** for 28,200 uncached input and 4,000 output tokens. This is a planning estimate. [Free usage has limits](https://console.groq.com/docs/rate-limits). Browser speech has no direct application API fee. Hosting, retries, longer history and actual output can change costs.
+Ten normal student turns and one report use 21 model calls. At [Groq’s GPT-OSS 20B rates](https://console.groq.com/docs/model/openai/gpt-oss-20b), the [design note](docs/design_note.md) estimates **US$0.00623** for 28,200 uncached input and 4,000 output tokens. This historical planning estimate predates prompt compaction. Use the new usage logs to measure current consumption. [Free usage has limits](https://console.groq.com/docs/rate-limits). Browser speech has no direct application API fee. Hosting, retries, longer history and actual output can change costs.
 
 ## Limitations and next steps
 

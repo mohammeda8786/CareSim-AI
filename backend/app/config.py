@@ -1,6 +1,7 @@
 from pathlib import Path
 from typing import Literal
 
+from pydantic import Field, PositiveInt
 from pydantic_settings import (
     BaseSettings,
     SettingsConfigDict
@@ -29,6 +30,16 @@ class Settings(BaseSettings):
     GROQ_API_KEY: str = ""
     GROQ_MODEL: str = "openai/gpt-oss-20b"
 
+    GROQ_RPM: PositiveInt = 30
+    GROQ_TPM: PositiveInt = 8000
+    GROQ_FALLBACK_TO_GEMINI: bool = False
+
+    CLASSIFIER_MAX_TOKENS: PositiveInt = 384
+    MARGARET_MAX_TOKENS: PositiveInt = 256
+    FEEDBACK_MAX_TOKENS: PositiveInt = 768
+    LLM_MAX_RETRIES: int = Field(default=2, ge=0, le=3)
+    LLM_MAX_WAIT_SECONDS: float = Field(default=8, gt=0, le=30)
+
     # Ollama
     OLLAMA_MODEL: str = "qwen2.5:7b-instruct-q4_K_M"
     OLLAMA_BASE_URL: str = "http://127.0.0.1:11434"
@@ -37,6 +48,8 @@ class Settings(BaseSettings):
     OLLAMA_TIMEOUT: int = 120
 
     # Gemini
+    GEMINI_RPM: PositiveInt = 5
+    GEMINI_TPM: PositiveInt = 8000
     GOOGLE_API_KEY: str = ""
     GEMINI_MODEL: str = "gemini-3.8-flash"
 
