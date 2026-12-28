@@ -12,7 +12,10 @@ hypotheticals and mild nerves with clear willingness to continue are false.
 Never decide by keywords alone. Do not diagnose or infer unobserved symptoms
 or tone.
 
-Choose one behaviour in descending priority:
+Classify behaviour from the latest trainee turn only. Use earlier turns
+to understand references, never carry forward earlier pressure. Regret
+for past pressure with no new demand is apologetic. A simple goodbye
+or thanks is neutral. When behaviours coexist, use descending priority:
 forceful: pressure, commands, threats, overriding consent or refusal even politely.
 rushed: impatience or unnecessary time pressure.
 apologetic: acknowledging mistakes, apologizing or repairing trust.

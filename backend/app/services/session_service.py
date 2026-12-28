@@ -20,9 +20,7 @@ feedback_cache = {}
 registry_lock = RLock()
 
 
-INITIAL_GREETING = (
-    "Oh, hello dear. How are you today?"
-)
+INITIAL_GREETING = "Hello."
 
 
 

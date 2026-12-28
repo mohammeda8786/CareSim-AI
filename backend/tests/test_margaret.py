@@ -8,6 +8,19 @@ from app.workflow.nodes import margaret
 
 class MargaretTest(unittest.TestCase):
     @patch.object(margaret, "margaret_model")
+    def test_resident_answers_without_questions(self, model):
+        for generated, expected in [
+            ("I'm cold. How are you?", "I'm cold."),
+            ("How can I help you?", "Give me a moment, dear."),
+            ("Can we wait? I need some privacy.", "I need some privacy."),
+        ]:
+            with self.subTest(generated=generated):
+                model.invoke.return_value = AIMessage(content=generated)
+                result = margaret.margaret_node({"messages": [], "trust": 40, "anxiety": 30})
+                self.assertEqual(result["reply"], expected)
+                self.assertEqual(result["messages"][0].text, expected)
+
+    @patch.object(margaret, "margaret_model")
     def test_emotional_context_and_response(self, model):
         for trust, anxiety in [(80, 15), (20, 85)]:
             with self.subTest(trust=trust):

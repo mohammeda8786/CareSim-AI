@@ -1,4 +1,5 @@
 import logging
+import re
 
 from langchain_core.messages import AIMessage, SystemMessage
 
@@ -17,7 +18,10 @@ def margaret_node(state: SimulationState):
     trust = state["trust"]
     anxiety = state["anxiety"]
 
-    emotional_context = f"Trust: {trust}/100\nAnxiety: {anxiety}/100"
+    emotional_context = (
+        f"Trust: {trust}/100\nAnxiety: {anxiety}/100\n"
+        f"Carer's tone (use only if it fits their words): {state.get('behaviour', 'neutral')}"
+    )
 
     messages = [
         SystemMessage(content=MARGARET_SYSTEM_PROMPT + emotional_context),
@@ -32,6 +36,13 @@ def margaret_node(state: SimulationState):
 
         if not reply:
             raise ValueError("Empty Margaret response")
+
+        # Keep the resident's statements even if the model adds a question.
+        if "?" in reply:
+            sentences = re.split(r"(?<=[.!?])\s+", reply)
+            reply = " ".join(s for s in sentences if "?" not in s)
+            if not reply:
+                reply = "Give me a moment, dear."
 
         return {
             "messages": [AIMessage(content=reply)],

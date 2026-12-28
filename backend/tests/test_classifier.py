@@ -1,4 +1,4 @@
-from langchain_core.messages import HumanMessage
+from langchain_core.messages import AIMessage, HumanMessage
 from app.workflow.nodes.classifier import classifier_node
 
 
@@ -30,6 +30,15 @@ test_cases = [
     },
     {
         "message": "I'm sorry I rushed you earlier.",
+        "expected_behaviour": "apologetic",
+        "expected_distressed": False
+    },
+    {
+        "history": [
+            HumanMessage(content="You don't have a choice."),
+            AIMessage(content="I'd like to wait until I'm comfortable."),
+        ],
+        "message": "I'm sorry, I shouldn't have pushed you. We can wait.",
         "expected_behaviour": "apologetic",
         "expected_distressed": False
     },
@@ -90,6 +99,7 @@ def main():
 
         state = {
             "messages": [
+                *test.get("history", []),
                 HumanMessage(content=test["message"])
             ]
         }
